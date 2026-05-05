@@ -13,10 +13,11 @@ import ollama
 from . import progress, prompts
 
 MODEL = os.environ.get("SIGHTREAD_MODEL", "gemma4:e4b")
-# Gemma 4 audio support is on E2B/E4B. If the local Ollama build does not yet
-# accept `audios=` in messages we transparently fall back to faster-whisper ASR
-# and pass the transcript instead. Either way, model + ASR run on-device.
-USE_AUDIO_INPUT = os.environ.get("SIGHTREAD_AUDIO_INPUT", "1") == "1"
+# Gemma 4 E2B/E4B supports native audio input per the model card. Ollama's
+# current build silently drops audio attachments, so we transcribe locally
+# with faster-whisper and pass the transcript. Both run fully on-device;
+# the moment Ollama wires audios=, flip SIGHTREAD_AUDIO_INPUT=1 to skip ASR.
+USE_AUDIO_INPUT = os.environ.get("SIGHTREAD_AUDIO_INPUT", "0") == "1"
 
 
 @dataclass
@@ -66,15 +67,29 @@ def _build_messages(
     ]
 
 
-def _transcribe_fallback(audio_path: str | Path) -> str:
+_WHISPER = None
+
+
+def _whisper():
+    global _WHISPER
+    if _WHISPER is not None:
+        return _WHISPER
+    from faster_whisper import WhisperModel  # type: ignore
+    # tiny is ~75MB, multilingual, runs realtime on CPU. Cached once.
+    size = os.environ.get("SIGHTREAD_ASR_SIZE", "tiny")
+    _WHISPER = WhisperModel(size, compute_type="int8")
+    return _WHISPER
+
+
+def _transcribe_fallback(audio_path: str | Path, language: str | None = None) -> str:
     try:
-        from faster_whisper import WhisperModel  # type: ignore
+        m = _whisper()
     except ImportError:
         return ""
-    # `tiny.en` is ~75MB, runs realtime on CPU. Used only when Gemma audio path
-    # is unavailable in the local Ollama build.
-    model = WhisperModel("tiny.en", compute_type="int8")
-    segments, _ = model.transcribe(str(audio_path), vad_filter=True)
+    kwargs = {"vad_filter": True}
+    if language and language != "en":
+        kwargs["language"] = language
+    segments, _ = m.transcribe(str(audio_path), **kwargs)
     return " ".join(s.text.strip() for s in segments).strip()
 
 
@@ -91,7 +106,7 @@ def coach(
 ) -> CoachResponse:
     """Run one read-along turn end-to-end. Returns coaching response and side-effects via tools."""
     if heard_transcript is None and audio_path is not None and not USE_AUDIO_INPUT:
-        heard_transcript = _transcribe_fallback(audio_path)
+        heard_transcript = _transcribe_fallback(audio_path, child_language)
 
     messages = _build_messages(
         child_id=child_id,
