@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.32
+ollama>=0.4
+pillow>=10.4
+numpy>=2.0
+soundfile>=0.12
+python-multipart>=0.0.20
+websockets>=13
+
+[asr]
+faster-whisper>=1.0

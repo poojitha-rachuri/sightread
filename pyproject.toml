@@ -1,0 +1,26 @@
+[project]
+name = "sightread"
+version = "0.1.0"
+description = "Offline read-along tutor powered by Gemma 4 — sees the page, hears the child, coaches in their language."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "ollama>=0.4",
+    "pillow>=10.4",
+    "numpy>=2.0",
+    "soundfile>=0.12",
+    "python-multipart>=0.0.20",
+    "websockets>=13",
+]
+
+[project.optional-dependencies]
+asr = ["faster-whisper>=1.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["engine*"]

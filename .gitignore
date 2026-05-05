@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+data/sightread.db
+data/*.wav
+data/*.png
+data/*.jpg
+*.log
+.env
+.idea/
+.vscode/
+dist/
+build/

@@ -1,0 +1,15 @@
+Metadata-Version: 2.4
+Name: sightread
+Version: 0.1.0
+Summary: Offline read-along tutor powered by Gemma 4 — sees the page, hears the child, coaches in their language.
+Requires-Python: >=3.11
+Requires-Dist: fastapi>=0.115
+Requires-Dist: uvicorn[standard]>=0.32
+Requires-Dist: ollama>=0.4
+Requires-Dist: pillow>=10.4
+Requires-Dist: numpy>=2.0
+Requires-Dist: soundfile>=0.12
+Requires-Dist: python-multipart>=0.0.20
+Requires-Dist: websockets>=13
+Provides-Extra: asr
+Requires-Dist: faster-whisper>=1.0; extra == "asr"

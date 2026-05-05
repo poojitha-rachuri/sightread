@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a1d24" />
+  <title>SightRead</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+</head>
+<body>
+  <main id="app">
+    <!-- view: setup -->
+    <section class="view" data-view="setup">
+      <h1>SightRead</h1>
+      <p class="lede">An offline reading buddy. Works without internet.</p>
+      <label>Child's name<input id="childName" placeholder="e.g. Aanya" autocomplete="given-name" /></label>
+      <label>First language
+        <select id="childLang">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="te">Telugu</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+        </select>
+      </label>
+      <button id="startBtn" class="primary">Start reading</button>
+    </section>
+
+    <!-- view: capture page -->
+    <section class="view hidden" data-view="capture">
+      <h2>Open the book</h2>
+      <p class="lede">Hold the phone over the page.</p>
+      <video id="cam" autoplay playsinline muted></video>
+      <button id="snapBtn" class="primary">Capture page</button>
+      <button id="snapAgain" class="ghost hidden">Retake</button>
+    </section>
+
+    <!-- view: read along -->
+    <section class="view hidden" data-view="read">
+      <header class="bar">
+        <span id="lineCounter">Line 1</span>
+        <button id="parentBtn" class="ghost small">Parent</button>
+      </header>
+      <p class="expected" id="expectedLine">…</p>
+      <p class="coach" id="coach"></p>
+      <button id="micBtn" class="mic">
+        <span class="mic-ring"></span>
+        <span class="mic-label">Hold &amp; read</span>
+      </button>
+      <p class="hint" id="hint">Tap and hold while you read this line.</p>
+    </section>
+
+    <!-- view: parent -->
+    <section class="view hidden" data-view="parent">
+      <header class="bar">
+        <h2>Today</h2>
+        <button id="backBtn" class="ghost small">Back</button>
+      </header>
+      <div id="stats" class="stats"></div>
+      <h3>Words to drill</h3>
+      <ul id="drillList" class="drill"></ul>
+      <h3>Phoneme slips</h3>
+      <ul id="phonemeList" class="phonemes"></ul>
+    </section>
+  </main>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
